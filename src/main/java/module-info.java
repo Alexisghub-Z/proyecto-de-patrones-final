@@ -2,6 +2,8 @@ module org.example.patronesautomovil {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires kernel;
+    requires itextpdf;
 
     opens org.example.patronesautomovil to javafx.fxml;
     exports org.example.patronesautomovil;

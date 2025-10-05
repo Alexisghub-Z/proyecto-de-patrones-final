@@ -8,7 +8,6 @@ import javafx.scene.layout.*;
 import org.example.patronesautomovil.controller.PedidoController;
 import org.example.patronesautomovil.controller.ClienteController;
 import org.example.patronesautomovil.model.factorymethod.*;
-import org.example.patronesautomovil.view.builder.GenerarDocumentacionDialog;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -30,10 +29,8 @@ public class GestionPedidosPanel extends VBox {
         this.setPadding(new Insets(20));
         this.setStyle("-fx-background-color: #ecf0f1;");
 
-        // Header
         HBox header = crearHeader();
 
-        // Scroll con catálogo
         ScrollPane scroll = new ScrollPane();
         scroll.setFitToWidth(true);
 
@@ -52,13 +49,13 @@ public class GestionPedidosPanel extends VBox {
         HBox header = new HBox(20);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        Label titulo = new Label("📦 Gestión de Pedidos");
+        Label titulo = new Label("Gestion de Pedidos");
         titulo.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button btnRefrescar = new Button("🔄 Refrescar");
+        Button btnRefrescar = new Button("Refrescar");
         btnRefrescar.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; " +
                 "-fx-font-size: 14px; -fx-padding: 10 20;");
         btnRefrescar.setOnAction(e -> cargarPedidos());

@@ -51,20 +51,28 @@ public class DocumentacionController {
      * @param vehiculoInfo Información del vehículo
      * @param importe Importe de la venta
      * @param incluirFactura Si se incluye factura
+     * @param usarAdapter Si true, usa PDF con Adapter (ComponentePdf externo)
      * @return Documentación generada
      */
     public Documentacion generarDocumentacion(FormatoDocumento formato,
                                               String clienteNombre,
                                               String vehiculoInfo,
                                               double importe,
-                                              boolean incluirFactura) {
+                                              boolean incluirFactura,
+                                              boolean usarAdapter) {
         // Seleccionar el builder según el formato
         ConstructorDocumentacion constructor;
 
         if (formato == FormatoDocumento.HTML) {
             constructor = new ConstructorDocumentacionHtml();
         } else {
-            constructor = new ConstructorDocumentacionPdf();
+            // Si es PDF y se solicita usar Adapter
+            if (usarAdapter) {
+                constructor = new ConstructorDocumentacionPdfAdapter();
+                System.out.println("[Controller] Usando Patrón ADAPTER para PDFs reales");
+            } else {
+                constructor = new ConstructorDocumentacionPdf();
+            }
         }
 
         // Crear el Director (Vendedor) con el builder
@@ -74,6 +82,17 @@ public class DocumentacionController {
         return vendedor.construyeDocumentacionCompleta(
                 clienteNombre, vehiculoInfo, importe, incluirFactura
         );
+    }
+
+    /**
+     * Versión anterior del método (mantiene compatibilidad)
+     */
+    public Documentacion generarDocumentacion(FormatoDocumento formato,
+                                              String clienteNombre,
+                                              String vehiculoInfo,
+                                              double importe,
+                                              boolean incluirFactura) {
+        return generarDocumentacion(formato, clienteNombre, vehiculoInfo, importe, incluirFactura, false);
     }
 
     /**

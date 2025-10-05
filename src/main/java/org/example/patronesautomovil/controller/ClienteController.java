@@ -1,6 +1,5 @@
 package org.example.patronesautomovil.controller;
 
-
 import org.example.patronesautomovil.database.ClienteDAO;
 import org.example.patronesautomovil.model.factorymethod.*;
 import java.sql.SQLException;

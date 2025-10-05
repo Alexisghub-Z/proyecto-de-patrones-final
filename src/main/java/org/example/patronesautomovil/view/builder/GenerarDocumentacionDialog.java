@@ -17,7 +17,10 @@ public class GenerarDocumentacionDialog extends Dialog<Void> {
     private DocumentacionController controller;
     private ComboBox<FormatoDocumento> comboFormato;
     private CheckBox chkFactura;
+    private CheckBox chkUsarAdapter;
     private TextArea txtVistaPrevia;
+    private Documentacion documentacionGenerada;
+    private Button btnVisualizar;
 
     public GenerarDocumentacionDialog(Pedido pedido, Cliente cliente) {
         this.pedido = pedido;
@@ -35,7 +38,7 @@ public class GenerarDocumentacionDialog extends Dialog<Void> {
 
     private void inicializarUI() {
         setTitle("Generar Documentacion del Pedido");
-        setHeaderText("Patron Builder + Prototype + Singleton");
+        setHeaderText("Patron Builder + Prototype + Singleton + Adapter");
 
         VBox content = new VBox(15);
         content.setPadding(new Insets(20));
@@ -62,11 +65,32 @@ public class GenerarDocumentacionDialog extends Dialog<Void> {
         chkFactura = new CheckBox("Incluir Factura");
         chkFactura.setSelected(true);
 
-        // Botón generar
+        // Opción para usar Adapter
+        chkUsarAdapter = new CheckBox("Usar PDF Real (Patron Adapter)");
+        chkUsarAdapter.setSelected(false);
+        chkUsarAdapter.setStyle("-fx-font-weight: bold; -fx-text-fill: #9b59b6;");
+
+        Label lblAdapter = new Label("Integra ComponentePdf externo mediante Adapter");
+        lblAdapter.setStyle("-fx-font-size: 10px; -fx-text-fill: #7f8c8d;");
+
+        VBox adapterBox = new VBox(5);
+        adapterBox.getChildren().addAll(chkUsarAdapter, lblAdapter);
+
+        // Botones de acción
         Button btnGenerar = new Button("Generar Documentacion");
         btnGenerar.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; " +
-                "-fx-font-size: 14px; -fx-padding: 10 20;");
+                "-fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand;");
         btnGenerar.setOnAction(e -> generarDocumentacion());
+
+        btnVisualizar = new Button("Ver y Descargar");
+        btnVisualizar.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; " +
+                "-fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand;");
+        btnVisualizar.setDisable(true);
+        btnVisualizar.setOnAction(e -> abrirVisualizador());
+
+        HBox botonesBox = new HBox(10);
+        botonesBox.setAlignment(javafx.geometry.Pos.CENTER);
+        botonesBox.getChildren().addAll(btnGenerar, btnVisualizar);
 
         // Vista previa
         Label lblPrevia = new Label("Vista Previa:");
@@ -80,7 +104,8 @@ public class GenerarDocumentacionDialog extends Dialog<Void> {
                 new Separator(),
                 formatoBox,
                 chkFactura,
-                btnGenerar,
+                adapterBox,
+                botonesBox,
                 new Separator(),
                 lblPrevia,
                 txtVistaPrevia
@@ -93,36 +118,50 @@ public class GenerarDocumentacionDialog extends Dialog<Void> {
     private void generarDocumentacion() {
         try {
             String vehiculoInfo = "Vehiculo ID: " + pedido.getVehiculoId();
+            boolean usarAdapter = chkUsarAdapter.isSelected();
 
-            // Generar documentación usando Builder
-            Documentacion docs = controller.generarDocumentacion(
+            documentacionGenerada = controller.generarDocumentacion(
                     comboFormato.getValue(),
                     cliente.getNombreCompleto(),
                     vehiculoInfo,
                     pedido.getImporte(),
-                    chkFactura.isSelected()
+                    chkFactura.isSelected(),
+                    usarAdapter
             );
 
-            // Guardar en BD
-            controller.guardarDocumentacion(pedido.getId(), docs, comboFormato.getValue());
+            controller.guardarDocumentacion(pedido.getId(), documentacionGenerada, comboFormato.getValue());
 
-            // Mostrar vista previa
             StringBuilder preview = new StringBuilder();
             preview.append("=== DOCUMENTACION GENERADA ===\n\n");
             preview.append("Formato: ").append(comboFormato.getValue()).append("\n");
-            preview.append("Total documentos: ").append(docs.cantidadDocumentos()).append("\n\n");
+            if (usarAdapter) {
+                preview.append("Patron ADAPTER activado\n");
+            }
+            preview.append("Total documentos: ").append(documentacionGenerada.cantidadDocumentos()).append("\n\n");
 
-            for (Documento doc : docs.getDocumentos()) {
+            for (Documento doc : documentacionGenerada.getDocumentos()) {
                 preview.append("--- ").append(doc.getTipoDocumento()).append(" ---\n");
-                preview.append(doc.getContenido()).append("\n\n");
+                preview.append(doc.getContenido().substring(0, Math.min(200, doc.getContenido().length()))).append("...\n\n");
             }
 
             txtVistaPrevia.setText(preview.toString());
+            btnVisualizar.setDisable(false);
 
-            mostrarExito("Documentacion generada y guardada correctamente");
+            mostrarExito("Documentacion generada correctamente" +
+                    (usarAdapter ? "\n(Usando Patron Adapter)" : ""));
 
         } catch (SQLException e) {
-            mostrarError("Error al generar documentacion: " + e.getMessage());
+            mostrarError("Error: " + e.getMessage());
+        }
+    }
+
+    private void abrirVisualizador() {
+        if (documentacionGenerada != null) {
+            VisualizarDocumentoDialog dialogo = new VisualizarDocumentoDialog(
+                    documentacionGenerada,
+                    comboFormato.getValue()
+            );
+            dialogo.showAndWait();
         }
     }
 
