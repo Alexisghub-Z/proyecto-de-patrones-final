@@ -4,6 +4,7 @@ module org.example.patronesautomovil {
     requires java.sql;
     requires kernel;
     requires itextpdf;
+    requires javafx.web;
 
     opens org.example.patronesautomovil to javafx.fxml;
     exports org.example.patronesautomovil;
@@ -15,4 +16,8 @@ module org.example.patronesautomovil {
     opens org.example.patronesautomovil.controller to javafx.fxml;
     exports org.example.patronesautomovil.view.factorymethod;
     opens org.example.patronesautomovil.view.factorymethod to javafx.fxml;
+    exports org.example.patronesautomovil.model.composite;
+    exports org.example.patronesautomovil.view.composite;
+    exports org.example.patronesautomovil.model.decorator;  // AGREGAR ESTA LÍNEA
+
 }

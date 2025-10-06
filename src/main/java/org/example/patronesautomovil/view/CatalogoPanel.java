@@ -10,6 +10,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.example.patronesautomovil.controller.VehiculoController;
 import org.example.patronesautomovil.model.*;
+import javafx.scene.control.CheckBox;
+import org.example.patronesautomovil.model.decorator.*;
+import javafx.scene.layout.Region;    // ← AGREGAR ESTE
+import javafx.scene.layout.HBox;      // ← AGREGAR ESTE
+
 
 import java.util.List;
 
@@ -17,6 +22,9 @@ public class CatalogoPanel extends VBox {
     private VehiculoController controller;
     private FlowPane gridVehiculos;
     private Label lblEstado;
+    private CheckBox chkInfoTecnica;
+    private CheckBox chkLogoMarca;
+    private CheckBox chkBadgeEstado;
 
     public CatalogoPanel(VehiculoController controller) {
         this.controller = controller;
@@ -27,6 +35,9 @@ public class CatalogoPanel extends VBox {
         this.setSpacing(15);
         this.setPadding(new Insets(20));
         this.setStyle("-fx-background-color: #ecf0f1;");
+
+        // NUEVO: Panel de control de decoradores
+        HBox panelDecoradores = crearPanelDecoradores();
 
         // Label de estado
         lblEstado = new Label("Cargando vehículos...");
@@ -50,7 +61,55 @@ public class CatalogoPanel extends VBox {
         scrollPane.hbarPolicyProperty().setValue(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
-        this.getChildren().addAll(lblEstado, scrollPane);
+        this.getChildren().addAll(panelDecoradores, lblEstado, scrollPane);
+    }
+
+    private HBox crearPanelDecoradores() {
+        HBox panel = new HBox(20);
+        panel.setPadding(new Insets(15));
+        panel.setAlignment(Pos.CENTER_LEFT);
+        panel.setStyle("-fx-background-color: white; " +
+                "-fx-background-radius: 10; " +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);");
+
+        Label lblTitulo = new Label("Decoradores de Vista:");
+        lblTitulo.setStyle("-fx-font-size: 14px; " +
+                "-fx-font-weight: bold; " +
+                "-fx-text-fill: #9b59b6;");
+
+        chkInfoTecnica = new CheckBox("Información Técnica");
+        chkInfoTecnica.setStyle("-fx-font-size: 12px;");
+        chkInfoTecnica.setSelected(false);
+        chkInfoTecnica.setOnAction(e -> cargarVehiculos());
+
+        chkLogoMarca = new CheckBox("Logo de Marca");
+        chkLogoMarca.setStyle("-fx-font-size: 12px;");
+        chkLogoMarca.setSelected(false);
+        chkLogoMarca.setOnAction(e -> cargarVehiculos());
+
+        chkBadgeEstado = new CheckBox("Badges de Estado");
+        chkBadgeEstado.setStyle("-fx-font-size: 12px;");
+        chkBadgeEstado.setSelected(false);
+        chkBadgeEstado.setOnAction(e -> cargarVehiculos());
+
+        Label lblInfo = new Label("Patrón DECORATOR");
+        lblInfo.setStyle("-fx-font-size: 10px; " +
+                "-fx-text-fill: #95a5a6; " +
+                "-fx-font-style: italic;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        panel.getChildren().addAll(
+                lblTitulo,
+                chkInfoTecnica,
+                chkLogoMarca,
+                chkBadgeEstado,
+                spacer,
+                lblInfo
+        );
+
+        return panel;
     }
 
     public void cargarVehiculos() {
@@ -173,8 +232,8 @@ public class CatalogoPanel extends VBox {
         } else {
             for (Object vehiculo : vehiculos) {
                 if (vehiculo instanceof Automovil automovil) {
-                    VehiculoCard card = new VehiculoCard(automovil, controller);
-                    card.setOnActualizar(() -> cargarVehiculos());
+                    // APLICAR PATRÓN DECORATOR
+                    VBox card = crearVehiculoConDecoradores(automovil);
                     gridVehiculos.getChildren().add(card);
                 } else if (vehiculo instanceof Scooter scooter) {
                     ScooterCard card = new ScooterCard(scooter, controller);
@@ -183,6 +242,39 @@ public class CatalogoPanel extends VBox {
                 }
             }
         }
+    }
+
+    private VBox crearVehiculoConDecoradores(Automovil automovil) {
+        // Componente base
+        ComponenteGraficoVehiculo componente = new VistaVehiculoBase(automovil);
+
+        // Aplicar decoradores según selección del usuario
+        if (chkInfoTecnica.isSelected()) {
+            componente = new InformacionTecnicaDecorador(componente);
+        }
+
+        if (chkLogoMarca.isSelected()) {
+            componente = new LogoMarcaDecorador(componente);
+        }
+
+        if (chkBadgeEstado.isSelected()) {
+            componente = new BadgeEstadoDecorador(componente);
+        }
+
+        // Visualizar componente decorado
+        VBox cardDecorada = componente.visualizar();
+
+        // Agregar eventos de hover
+        cardDecorada.setOnMouseEntered(e ->
+                cardDecorada.setStyle(cardDecorada.getStyle() +
+                        "-fx-scale-x: 1.02; -fx-scale-y: 1.02;")
+        );
+        cardDecorada.setOnMouseExited(e ->
+                cardDecorada.setStyle(cardDecorada.getStyle()
+                        .replace("-fx-scale-x: 1.02; -fx-scale-y: 1.02;", ""))
+        );
+
+        return cardDecorada;
     }
 
     private void actualizarEstado(String mensaje) {

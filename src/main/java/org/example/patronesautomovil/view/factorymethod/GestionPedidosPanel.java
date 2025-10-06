@@ -8,6 +8,7 @@ import javafx.scene.layout.*;
 import org.example.patronesautomovil.controller.PedidoController;
 import org.example.patronesautomovil.controller.ClienteController;
 import org.example.patronesautomovil.model.factorymethod.*;
+import org.example.patronesautomovil.view.factorymethod.CrearPedidoDialog;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -55,13 +56,58 @@ public class GestionPedidosPanel extends VBox {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button btnRefrescar = new Button("Refrescar");
+        Button btnNuevoPedido = new Button("+ Crear Pedido");
+        btnNuevoPedido.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; " +
+                "-fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 20; " +
+                "-fx-background-radius: 5; -fx-cursor: hand;");
+        btnNuevoPedido.setOnMouseEntered(e -> btnNuevoPedido.setOpacity(0.8));
+        btnNuevoPedido.setOnMouseExited(e -> btnNuevoPedido.setOpacity(1.0));
+        btnNuevoPedido.setOnAction(e -> abrirDialogoCrearPedido());
+
+        Button btnRefrescar = new Button("🔄 Refrescar");
         btnRefrescar.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; " +
-                "-fx-font-size: 14px; -fx-padding: 10 20;");
+                "-fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnRefrescar.setOnMouseEntered(e -> btnRefrescar.setOpacity(0.8));
+        btnRefrescar.setOnMouseExited(e -> btnRefrescar.setOpacity(1.0));
         btnRefrescar.setOnAction(e -> cargarPedidos());
 
-        header.getChildren().addAll(titulo, spacer, btnRefrescar);
+// AGREGAR btnNuevoPedido aquí
+        header.getChildren().addAll(titulo, spacer, btnNuevoPedido, btnRefrescar);
         return header;
+    }
+
+    private void abrirDialogoCrearPedido() {
+        try {
+            // Obtener lista de clientes
+            List<Cliente> clientes = clienteController.obtenerTodosLosClientes();
+
+            if (clientes.isEmpty()) {
+                mostrarError("Sin clientes", "Debe registrar clientes antes de crear pedidos");
+                return;
+            }
+
+            // Abrir diálogo de selección de cliente
+            ChoiceDialog<Cliente> dialogoCliente = new ChoiceDialog<>(clientes.get(0), clientes);
+            dialogoCliente.setTitle("Crear Nuevo Pedido");
+            dialogoCliente.setHeaderText("Seleccione el cliente");
+            dialogoCliente.setContentText("Cliente:");
+
+            dialogoCliente.getDialogPane().lookupButton(ButtonType.OK).setStyle(
+                    "-fx-background-color: #27ae60; -fx-text-fill: white;");
+
+            dialogoCliente.showAndWait().ifPresent(cliente -> {
+                // AQUÍ ESTÁ LA CORRECCIÓN
+                CrearPedidoDialog dialogo = new CrearPedidoDialog(cliente, clienteController);
+                dialogo.showAndWait().ifPresent(resultado -> {
+                    if (resultado) {
+                        cargarPedidos();
+                    }
+                });
+            });
+
+        } catch (SQLException e) {
+            mostrarError("Error", "No se pudieron cargar los clientes: " + e.getMessage());
+        }
     }
 
     public void cargarPedidos() {

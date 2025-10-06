@@ -3,6 +3,7 @@
 
 package org.example.patronesautomovil.view;
 
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -11,12 +12,19 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import org.example.patronesautomovil.controller.*;
 import org.example.patronesautomovil.view.factorymethod.*;
+import org.example.patronesautomovil.view.bridge.GestionFormulariosPanel;
+import org.example.patronesautomovil.view.composite.GestionFlotasPanel;
+
+
 
 public class MainWindow extends Application {
     private VehiculoController vehiculoController;
     private ClienteController clienteController;
     private PedidoController pedidoController;
     private DocumentacionController documentacionController;
+    private FormularioController formularioController; // AGREGAR ESTA LÍNEA
+    private FlotaController flotaController; // ✅ Debe estar declarado aquí
+
 
     private BorderPane mainLayout;
     private TabPane tabPane;
@@ -29,9 +37,10 @@ public class MainWindow extends Application {
             clienteController = new ClienteController();
             pedidoController = new PedidoController();
             documentacionController = new DocumentacionController();
-
-            // Inicializar plantilla de documentación (Prototype + Singleton)
+            formularioController = new FormularioController(); // AGREGAR ESTA LÍNEA
             documentacionController.inicializarPlantillaDocumentacion();
+            flotaController = new FlotaController(); // ✅ SIN "FlotaController" al inicio
+
 
             // Layout principal
             mainLayout = new BorderPane();
@@ -60,7 +69,23 @@ public class MainWindow extends Application {
             GestionPedidosPanel pedidosPanel = new GestionPedidosPanel(pedidoController, clienteController);
             tabPedidos.setContent(pedidosPanel);
 
-            tabPane.getTabs().addAll(tabVehiculos, tabClientes, tabPedidos);
+            // Tab 4: Formularios de Matriculación (Bridge)
+            Tab tabFormularios = new Tab("Formularios");
+            GestionFormulariosPanel formulariosPanel = new GestionFormulariosPanel(
+                    formularioController, clienteController, vehiculoController);
+            tabFormularios.setContent(formulariosPanel);
+
+
+            // Tab 5: Gestión de Flotas (Composite)
+            Tab tabFlotas = new Tab("Flotas");
+            GestionFlotasPanel flotasPanel = new GestionFlotasPanel(
+                    flotaController, clienteController, vehiculoController);
+            tabFlotas.setContent(flotasPanel);
+
+            tabPane.getTabs().addAll(tabVehiculos, tabClientes, tabPedidos, tabFormularios, tabFlotas);
+
+
+
             mainLayout.setCenter(tabPane);
 
             // Crear la escena
@@ -100,7 +125,7 @@ public class MainWindow extends Application {
         infoPatrones.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
         Label lblPatrones = new Label("Patrones Implementados:");
         lblPatrones.setStyle("-fx-text-fill: white; -fx-font-size: 10px;");
-        Label lblLista = new Label("Abstract Factory | Factory Method | Builder | Prototype | Singleton");
+        Label lblLista = new Label("Abstract Factory | Factory Method | Builder | Prototype | Singleton | Adapter | Bridge | Composite");
         lblLista.setStyle("-fx-text-fill: #ecf0f1; -fx-font-size: 11px; -fx-font-weight: bold;");
         infoPatrones.getChildren().addAll(lblPatrones, lblLista);
 

@@ -52,4 +52,6 @@ public class ClienteController {
     public boolean eliminarCliente(String id) throws SQLException {
         return clienteDAO.eliminarCliente(id);
     }
+
+
 }
